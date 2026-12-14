@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DoodleGames Engine – tiny HTML5 canvas game engine (live demo)</title>
+<meta name="description" content="Live demo of the small canvas engine behind DoodleGames: classic arcade and puzzle games you can play right here. Open source, no framework.">
+<link rel="canonical" href="https://buraks1990.github.io/doodlegames-engine/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap">
+<style>
+  :root { --bg: #14112a; --bg2: #1d1938; --panel: #262046; --line: #3a3366; --text: #f3f0ff; --muted: #b9b2dd; --violet: #8e6cdf; --lime: #c6f36b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.8rem; margin: 0 0 6px; }
+  p { color: var(--muted); margin: 0 0 14px; }
+  a { color: var(--lime); }
+  .picker { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+  .picker a { padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--text); text-decoration: none; font-size: .95rem; }
+  .picker a[aria-current] { background: var(--violet); border-color: var(--violet); }
+  .dg { width: 100%; background: var(--bg2); border: 1px solid var(--line); border-radius: 18px; padding: 10px; }
+  .dg-bar { display: flex; justify-content: flex-end; gap: 8px; padding: 2px 4px 10px; }
+  .dg-bar button { font: 500 .88rem system-ui, sans-serif; color: var(--text); border: 1px solid var(--line); background: var(--panel); border-radius: 10px; padding: 5px 12px; cursor: pointer; }
+  .dg-stage { position: relative; display: flex; justify-content: center; background: #0b0918; border-radius: 12px; overflow: hidden; }
+  .dg-stage canvas { display: block; width: 100%; max-height: 72vh; height: auto; object-fit: contain; touch-action: none; outline: none; cursor: pointer; }
+  .dg-pause { position: absolute; top: 8px; left: 8px; z-index: 3; width: 36px; height: 36px; border-radius: 50%; border: 2px solid #2b2b2b; background: rgba(255,255,255,.85); color: #2b2b2b; padding: 0; display: grid; place-items: center; cursor: pointer; }
+  .dg-pause[hidden] { display: none; }
+  .dg-pad { display: none; gap: 10px; justify-content: center; padding-top: 10px; user-select: none; }
+  @media (hover: none) and (pointer: coarse) { .dg-pad { display: flex; flex-wrap: wrap; } }
+  .dg-btn { min-width: 64px; height: 56px; font-size: 1.5rem; color: var(--text); border: 1px solid var(--line); border-radius: 14px; background: var(--panel); touch-action: none; }
+  .dg-btn.on { background: var(--violet); }
+  .dg-btn-action { min-width: 96px; }
+  .dg:fullscreen { display: flex; flex-direction: column; justify-content: center; background: var(--bg); border-radius: 0; }
+  .dg:fullscreen .dg-stage canvas { max-height: 100%; height: 100%; }
+  .more { margin-top: 22px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg2); }
+  .more p { margin: 0 0 6px; }
+  footer { margin-top: 26px; font-size: .9rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>DoodleGames Engine</h1>
+  <p>A tiny HTML5 canvas game engine in one plain JavaScript file. These classic games all run on it. Pick one and play right here, with a mouse, keyboard or touch.</p>
+
+  <nav class="picker" id="picker" aria-label="Choose a game"></nav>
+
+  <div class="dg" id="root" data-game="snake">
+    <div class="dg-bar">
+      <button type="button" class="dg-restart">↻ Restart</button>
+      <button type="button" class="dg-fullscreen">⛶ Fullscreen</button>
+    </div>
+    <div class="dg-stage"><canvas aria-label="Game"></canvas></div>
+    <div class="dg-pad"></div>
+  </div>
+
+  <div class="more">
+    <p><strong>Want more?</strong> This engine powers <a href="https://doodlegames.org/">DoodleGames</a>, a site of free fan games inspired by Google Doodles: snake, cricket, music toys, quizzes and more, each with its own page to play.</p>
+    <p>How it works: <a href="https://dev.to/doodlegames_fb87f8b660b95/one-tiny-canvas-engine-for-a-whole-site-of-browser-games-5gk5">One tiny canvas engine for a whole site of browser games</a>. Source code: <a href="https://github.com/buraks1990/doodlegames-engine">GitHub</a>.</p>
+  </div>
+
+  <footer>MIT licensed. Fan games, not affiliated with Google. Made by <a href="https://doodlegames.org/about/">DoodleGames</a>.</footer>
+</main>
+
+<script src="engine.js"></script>
+<script>
+  var GAMES = [
+    ['snake', '🐍 Snake'], ['dino-dash', '🦖 Dino Dash'], ['doodle-hop', '🐸 Doodle Hop'],
+    ['brick-breaker', '🧱 Brick Breaker'], ['paddle-pong', '🏓 Paddle Pong'], ['paper-plane', '✈️ Paper Plane'],
+    ['block-drop', '🟦 Block Drop'], ['doodle-2048', '🔢 2048'], ['minesweeper', '💣 Minesweeper'], ['memory-match', '🃏 Memory Match']
+  ];
+  var q = new URLSearchParams(location.search).get('game');
+  var pick = GAMES.some(function (g) { return g[0] === q; }) ? q : 'snake';
+  var nav = document.getElementById('picker');
+  GAMES.forEach(function (g) {
+    var a = document.createElement('a');
+    a.href = '?game=' + g[0]; a.textContent = g[1];
+    if (g[0] === pick) a.setAttribute('aria-current', 'page');
+    nav.appendChild(a);
+  });
+  document.getElementById('root').setAttribute('data-game', pick);
+  var s = document.createElement('script');
+  s.src = 'games/pack-a.js';
+  s.onload = function () { DG.mountAll(); };
+  document.body.appendChild(s);
+</script>
+</body>
+</html>
